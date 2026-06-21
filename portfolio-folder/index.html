@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zhu Yuying | Portfolio</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'accent-dark': '#304040',   /* 深青灰 */
+                        'accent-peach': '#D0B0A0',  /* 暖桃色 */
+                        'accent-gray': '#E0E0E0',   /* 浅灰 */
+                        'accent-rose': '#D0B0B0',   /* 柔玫瑰色 */
+                        'accent-coral': '#D0A0A0',  /* 灰珊瑚色 */
+                        'accent-blue': '#E0E0F0',   /* 浅蓝灰 */
+                        'text-main': '#1a1a1a',
+                    },
+                    fontFamily: {
+                        'sans': ['Helvetica Neue', 'Helvetica', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #E0E0E0;
+            color: #1a1a1a;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        body.modal-open { overflow: hidden; } /* 弹窗打开时禁止底部滚动 */
+
+        section { scroll-margin-top: 80px; }
+
+        /* ==================== 全局沉浸式背景 ==================== */
+        #global-background {
+            position: fixed; inset: 0; width: 100vw; height: 100vh;
+            z-index: -1; overflow: hidden; pointer-events: none;
+        }
+
+        .bg-grid {
+            position: absolute; inset: 0;
+            background-image: radial-gradient(#304040 1px, transparent 1px);
+            background-size: 32px 32px; opacity: 0.12; z-index: 1;
+        }
+
+        .ambient-blob {
+            position: absolute; border-radius: 50%; filter: blur(100px);
+            z-index: 0; opacity: 0.8;
+            animation: blob-float 25s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform;
+        }
+        @media (min-width: 768px) { .ambient-blob { filter: blur(140px); } }
+
+        .blob-1 { top: -10vh; left: -10vw; width: 55vw; height: 55vw; background-color: #D0B0A0; }
+        .blob-2 { bottom: -20vh; right: -10vw; width: 50vw; height: 50vw; background-color: #D0A0A0; animation-delay: -5s; }
+        .blob-3 { top: 30vh; left: 35vw; width: 45vw; height: 45vw; background-color: #D0B0B0; animation-delay: -10s; }
+        .blob-4 { bottom: 10vh; left: -10vw; width: 40vw; height: 40vw; background-color: #E0E0F0; animation-delay: -15s; }
+        
+        @keyframes blob-float {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            33% { transform: translate(5vw, 8vh) scale(1.1) rotate(45deg); }
+            66% { transform: translate(-4vw, -6vh) scale(0.9) rotate(-20deg); }
+            100% { transform: translate(-8vw, 4vh) scale(1.05) rotate(15deg); }
+        }
+
+        /* ==================== 首屏 Hero 区 ==================== */
+        .marquee-wrapper {
+            position: absolute; top: 50%; left: -10vw; width: 120vw;
+            transform: translateY(-50%) rotate(-4deg);
+            display: flex; overflow: hidden; z-index: 0; opacity: 0.2; pointer-events: none;
+        }
+
+        .marquee-content {
+            display: flex; white-space: nowrap; animation: scroll-marquee 45s linear infinite;
+        }
+
+        .marquee-text {
+            font-size: clamp(4rem, 10vw, 9rem); font-weight: 900; color: transparent;
+            -webkit-text-stroke: 1.5px #304040; padding-right: 2rem; letter-spacing: 0.05em;
+        }
+
+        @keyframes scroll-marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        .scroll-indicator {
+            position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+            z-index: 20; display: flex; flex-direction: column; align-items: center;
+            animation: fade-bounce 2.5s infinite ease-in-out; cursor: pointer;
+        }
+        @keyframes fade-bounce {
+            0%, 100% { transform: translate(-50%, 0); opacity: 0.4; }
+            50% { transform: translate(-50%, 12px); opacity: 1; }
+        }
+
+        /* ==================== 首屏 3D 卡片 ==================== */
+        .perspective-container { perspective: 1500px; animation: floating-card 6s ease-in-out infinite; }
+        @keyframes floating-card { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        .hero-card-wrapper {
+            position: relative; width: 320px; height: 450px; margin: 0 auto;
+            transform-style: preserve-3d; will-change: transform; transition: transform 0.2s ease-out; z-index: 10;
+        }
+        @media (min-width: 768px) { .hero-card-wrapper { width: 400px; height: 560px; } }
+
+        .card-door {
+            position: absolute; top: 0; width: 50%; height: 100%; background-color: #304040;
+            transform-origin: left center; transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+            transform-style: preserve-3d; backface-visibility: hidden; z-index: 10;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.15); will-change: transform;
+        }
+        .card-door.right { right: 0; transform-origin: right center; box-shadow: -2px 0 10px rgba(0,0,0,0.15); }
+        .card-door.left.open { transform: rotateY(-130deg); }
+        .card-door.right.open { transform: rotateY(130deg); }
+
+        .card-inside {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(224, 224, 224, 0.9); border-radius: 12px;
+            display: flex; align-items: flex-start; justify-content: center; padding-top: 32px;
+            overflow: hidden; z-index: 5; box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .inner-content {
+            background-color: #fff; padding: 1.8rem; border-radius: 8px; width: 85%;
+            text-align: center; transform: translateY(100%); opacity: 0;
+            transition: all 1s cubic-bezier(0.19, 1, 0.22, 1); transition-delay: 0.1s;
+            box-shadow: 0 10px 30px rgba(48, 64, 64, 0.15);
+        }
+        .hero-card-wrapper:hover .inner-content, .hero-card-wrapper.active .inner-content { transform: translateY(0); opacity: 1; }
+
+        .door-icon { position: absolute; color: #E0E0F0; opacity: 0.8; }
+        .left-door .door-icon.flower { top: 20px; left: 20px; font-size: 1.5rem; }
+        .left-door .door-label { position: absolute; bottom: 20px; left: 20px; color: #E0E0F0; opacity: 0.7; font-size: 0.8rem; letter-spacing: 0.1em; }
+        .door-knob {
+            position: absolute; top: 50%; width: 12px; height: 12px;
+            border: 2px solid rgba(224, 224, 240, 0.4); border-radius: 50%; transform: translateY(-50%);
+        }
+        .left-door .door-knob { right: 10px; }
+        .right-door .door-knob { left: 10px; }
+        
+        .card-pocket {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 45%;
+            background: linear-gradient(to bottom, #D0B0A0, #D0A0A0);
+            border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; z-index: 6; 
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.1); border-top: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* ==================== 作品列表与 Hover 动效 ==================== */
+        .work-item { cursor: pointer; }
+        .work-title-wrapper { position: relative; display: inline-flex; align-items: center; transition: transform 0.3s ease; }
+        .work-title, .work-meta { color: rgba(26, 26, 26, 0.4); transition: color 0.3s ease; }
+
+        .work-indicator {
+            position: absolute; left: -20px; width: 12px; height: 2px;
+            background-color: #304040; transform-origin: left center; transform: scaleX(0);
+            transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        .work-item:hover .work-title-wrapper, .work-item.active .work-title-wrapper { transform: translateX(12px); }
+        .work-item:hover .work-indicator, .work-item.active .work-indicator { transform: scaleX(1); }
+        .work-item:hover .work-title, .work-item:hover .work-meta,
+        .work-item.active .work-title, .work-item.active .work-meta { color: #1a1a1a; font-weight: 600; }
+
+        /* ==================== Work 3D 预览卡片 ==================== */
+        .work-perspective { perspective: 1500px; }
+        .work-preview-wrapper { 
+            transform-style: preserve-3d; will-change: transform;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.4s ease;
+            box-shadow: 0 30px 60px rgba(48, 64, 64, 0.15), 0 0 0 1px rgba(255,255,255,0.4); 
+            background-color: rgba(255,255,255,0.5); backdrop-filter: blur(10px);
+        }
+        .work-preview-wrapper.is-moving { transition: transform 0.1s ease-out; }
+
+        .preview-image {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) translateZ(0);
+            width: 100%; height: 100%; object-fit: cover; object-position: center center;
+            opacity: 0; transition: opacity 0.5s ease; will-change: transform, opacity;
+        }
+        .preview-image.active { 
+            opacity: 1; transform: translate(-50%, -50%) scale(1.08) translateZ(20px); 
+            transition: opacity 0.5s ease, transform 10s ease-out; z-index: 10; 
+        }
+
+        /* ==================== 弹窗 Modal & 轮播图 ==================== */
+        #projectModal { backdrop-filter: blur(8px); }
+        
+        .slider-container {
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .slider-container::-webkit-scrollbar { display: none; }
+
+        .slider-track {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+        .slide-item {
+            flex: 0 0 auto;
+            width: 100%;
+            scroll-snap-align: start;
+        }
+        .slide-item img {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            object-position: center top;
+            background: #f5f5f5;
+        }
+        
+        .slider-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.8);
+            color: #1a1a1a; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s ease; opacity: 0; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .slider-container:hover .slider-btn { opacity: 1; }
+        .slider-btn:hover { background: #fff; transform: translateY(-50%) scale(1.1); }
+        .slider-btn.prev { left: 16px; }
+        .slider-btn.next { right: 16px; }
+
+        .slider-dots { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 10; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.5); cursor: pointer; transition: all 0.3s ease; }
+        .dot.active { background: #fff; width: 24px; border-radius: 4px; }
+
+        /* ==================== Footer 渐变 ==================== */
+        #contact {
+            background: linear-gradient(180deg, rgba(48,64,64,0) 0%, rgba(48,64,64,0.85) 25%, #304040 45%, #304040 100%);
+            padding-top: 14rem; margin-top: -8rem; position: relative; z-index: 30;
+        }
+
+        /* ==================== 滚动入场 ==================== */
+        .reveal-up { opacity: 0; transform: translateY(40px); transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1); }
+        .reveal-up.is-visible { opacity: 1; transform: translateY(0); }
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- 全局动态背景 -->
+    <div id="global-background">
+        <div class="bg-grid"></div>
+        <div class="ambient-blob blob-1"></div>
+        <div class="ambient-blob blob-2"></div>
+        <div class="ambient-blob blob-3"></div>
+        <div class="ambient-blob blob-4"></div>
+    </div>
+
+    <!-- 导航栏 -->
+    <nav id="mainNav" class="fixed top-0 w-full z-40 px-6 py-6 flex justify-between items-center transition-all duration-300 mix-blend-difference text-white">
+        <div class="font-bold text-xl tracking-tighter z-50 relative"><a href="#">Zhu Yuying</a></div>
+        <div class="hidden md:flex space-x-8 text-sm font-medium z-50 relative">
+            <a href="#about" class="hover:opacity-70 transition-opacity">About</a>
+            <a href="#work" class="hover:opacity-70 transition-opacity">Work</a>
+            <a href="#contact" class="hover:opacity-70 transition-opacity">Contact</a>
+        </div>
+    </nav>
+
+    <!-- 首屏 Hero 区 -->
+    <section id="about" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden bg-transparent">
+        <div class="marquee-wrapper">
+            <div class="marquee-content">
+                <span class="marquee-text">PORTFOLIO</span>
+                <span class="marquee-text">UI/UX DESIGN</span>
+                <span class="marquee-text">CREATIVE</span>
+                <span class="marquee-text">DIGITAL ART</span>
+            </div>
+        </div>
+
+        <div class="perspective-container w-full reveal-up is-visible relative z-10" id="heroContainer">
+            <div class="hero-card-wrapper" id="heroCard">
+                <div class="card-inside">
+                    <div class="inner-content">
+                        <h1 class="text-3xl md:text-4xl font-bold mb-2 text-accent-dark tracking-tight">朱羽莹</h1>
+                        <p class="text-accent-coral font-medium mb-4 text-sm md:text-base">数字媒体技术专业学生</p>
+                        <p class="text-gray-500 text-xs md:text-sm leading-relaxed text-justify md:text-center max-w-[260px] mx-auto">
+                            关注界面视觉、交互表达与数字内容呈现。目前的作品主要围绕 APP、网页与游戏界面设计展开。
+                        </p>
+                    </div>
+                    <div class="card-pocket"></div>
+                </div>
+                <div class="card-door left left-door rounded-l-xl" id="leftDoor">
+                    <i class="fa-brands fa-pagelines door-icon flower"></i>
+                    <div class="door-knob"></div>
+                    <div class="door-label">PORTFOLIO<br>2026</div>
+                </div>
+                <div class="card-door right right-door rounded-r-xl" id="rightDoor">
+                    <div class="door-knob"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 作品展示区 -->
+    <section id="work" class="min-h-screen pt-8 pb-32 px-4 md:px-8 lg:px-12 relative z-20 bg-transparent">
+        <div class="max-w-7xl mx-auto mt-4 md:mt-8">
+            <div class="mb-12 border-b border-accent-dark/20 pb-4 reveal-up">
+                <h2 class="text-4xl font-bold tracking-tight text-accent-dark">Work <span class="text-sm font-normal text-accent-dark/60 align-top">(03)</span></h2>
+            </div>
+
+            <div class="flex flex-col md:flex-row relative mt-8 items-center h-auto min-h-[350px]">
+                
+                <!-- 左列：作品标题 (点击可打开详情) -->
+                <div class="w-full md:w-[40%] z-10">
+                    <div id="workTitles" class="flex flex-col justify-center space-y-10 reveal-up delay-100">
+                        <div class="work-item active text-lg md:text-xl lg:text-2xl tracking-tight leading-snug group" data-index="1">
+                            <span class="work-title-wrapper">
+                                <span class="work-indicator"></span>
+                                <span class="work-title group-hover:text-accent-dark">米其林三星餐厅移动端体验设计</span>
+                            </span>
+                        </div>
+                        <div class="work-item text-lg md:text-xl lg:text-2xl tracking-tight leading-snug group" data-index="2">
+                            <span class="work-title-wrapper">
+                                <span class="work-indicator"></span>
+                                <span class="work-title group-hover:text-accent-dark">瓦罗万象——《无畏契约》新手引导网站设计</span>
+                            </span>
+                        </div>
+                        <div class="work-item text-lg md:text-xl lg:text-2xl tracking-tight leading-snug group" data-index="3">
+                            <span class="work-title-wrapper">
+                                <span class="work-indicator"></span>
+                                <span class="work-title group-hover:text-accent-dark">星墟溯光抽卡游戏界面设计</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 中间：3D 预览图片 -->
+                <div class="hidden md:flex w-[40%] justify-center relative z-20 work-perspective" id="workPreviewArea">
+                    <div class="w-full h-[400px] relative overflow-hidden rounded-xl work-preview-wrapper" id="workPreviewWrapper">
+                        <img id="img-1" src="./images/work-1.png" alt="作品1" class="preview-image active">
+                        <img id="img-2" src="./images/work-2.png" alt="作品2" class="preview-image">
+                        <img id="img-3" src="./images/work-3.png" alt="作品3" class="preview-image">
+                    </div>
+                </div>
+
+                <!-- 右列：作品标签/年份 -->
+                <div class="hidden md:block w-[20%] text-right z-10">
+                    <div id="workMeta" class="flex flex-col justify-center space-y-10 reveal-up delay-200">
+                        <div class="work-item active text-xs md:text-sm lg:text-base h-[32px] flex items-center justify-end" data-index="1">
+                            <span class="work-meta uppercase tracking-wider">APP design • 2026</span>
+                        </div>
+                        <div class="work-item text-xs md:text-sm lg:text-base h-[32px] flex items-center justify-end" data-index="2">
+                            <span class="work-meta uppercase tracking-wider">Web Design • 2026</span>
+                        </div>
+                        <div class="work-item text-xs md:text-sm lg:text-base h-[32px] flex items-center justify-end" data-index="3">
+                            <span class="work-meta uppercase tracking-wider">Game UI • 2026</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部 Contact -->
+    <footer id="contact" class="text-white pb-24 px-6 text-center">
+        <div class="reveal-up relative z-10">
+            <h2 class="text-3xl md:text-5xl font-medium mb-8 tracking-tight">Zen Yield Yore.</h2>
+            <a href="mailto:contact@zhuyuying.com" class="text-xl md:text-2xl underline underline-offset-8 hover:text-accent-peach transition-colors">contact 3331351748@qq.com</a>
+        </div>
+    </footer>
+
+    <!-- ==================== 作品详情弹窗 Modal ==================== -->
+    <div id="projectModal" class="fixed inset-0 z-[100] opacity-0 invisible transition-all duration-500 ease-in-out flex items-center justify-center">
+        <!-- 半透明背景遮罩 -->
+        <div class="absolute inset-0 bg-black/85 transition-opacity modal-bg-close"></div>
+        
+        <!-- 右上角关闭按钮 -->
+        <button class="absolute top-6 right-8 text-white/80 hover:text-white text-4xl z-50 transition-colors modal-close-btn">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- 弹窗主容器 -->
+        <div class="relative w-[92%] max-w-6xl h-[85vh] bg-white rounded-2xl flex flex-col md:flex-row overflow-hidden shadow-2xl transform scale-95 transition-transform duration-500" id="modalContent">
+            
+            <!-- 左侧：长图滚动展示 -->
+            <div class="w-full md:w-[55%] h-[40%] md:h-full bg-gray-100 relative slider-container group" id="sliderContainer">
+                <div class="slider-track" id="sliderTrack">
+                    <!-- 图片由 JS 动态注入 -->
+                </div>
+                
+                <!-- 轮播控制按钮（保留作为备用） -->
+                <button class="slider-btn prev" id="sliderPrev"><i class="fa-solid fa-chevron-left"></i></button>
+                <button class="slider-btn next" id="sliderNext"><i class="fa-solid fa-chevron-right"></i></button>
+                
+                <!-- 底部指示点 -->
+                <div class="slider-dots" id="sliderDots"></div>
+            </div>
+
+            <!-- 右侧：图文详情区 -->
+            <div class="w-full md:w-[45%] h-[60%] md:h-full p-8 md:p-14 flex flex-col justify-center overflow-y-auto bg-white">
+                <p id="modalTag" class="text-xs md:text-sm tracking-widest text-[#2c3e50]/70 mb-4 font-medium uppercase"></p>
+                <h3 id="modalTitle" class="text-2xl md:text-4xl font-bold text-[#1a1a1a] mb-6 leading-snug tracking-tight"></h3>
+                <p id="modalDesc" class="text-[#555] text-sm md:text-base leading-loose mb-10 text-justify"></p>
+                
+                <div class="mt-auto md:mt-0">
+                    <button class="modal-close-btn bg-[#1a1a1a] text-white px-8 py-3.5 rounded-full hover:bg-[#304040] transition-colors text-sm font-medium w-fit">
+                        Close Project
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JS 交互逻辑 ==================== -->
+    <script>
+        // 作品详情数据配置 (支持多张图片轮播)
+        const projectData = {
+            1: {
+                tag: "APP DESIGN • 2026",
+                title: "米其林三星餐厅移动端体验设计",
+                desc: "本项目围绕高端餐饮品牌的移动端用户体验展开设计，聚焦于预约点餐、菜品展示与会员服务三大核心场景。通过极简的视觉语言与流畅的交互动效，打造符合高端品牌调性的移动端产品，优化用户从浏览到到店的全流程体验。设计过程中深入调研了餐饮行业用户痛点，优化了预约流程与菜单呈现方式，有效提升了用户操作效率与品牌感知。",
+                images: [
+                    "./images/work-1-5.png",
+                    "./images/work-1-4.png",
+                    "./images/work-1-3.png",
+                    "./images/work-1-2.png",
+                    "./images/work-1-1.png"
+                ]
+            },
+            2: {
+                tag: "WEB DESIGN • 2026",
+                title: "瓦罗万象—《无畏契约》新手引导网站设计",
+                desc: "针对战术射击游戏《无畏契约》的新手玩家群体，设计了一站式新手引导专题网站。网站整合了英雄介绍、地图攻略、基础玩法教学三大模块，通过清晰的信息架构与沉浸式的视觉设计，降低新手入门门槛。设计中采用了游戏原生视觉语言进行延伸，配合动态交互效果提升浏览体验，帮助新手玩家快速掌握游戏核心玩法。",
+                images: [
+                    "./images/work-2-1.png",
+                    "./images/work-2-2.png",
+                    "./images/work-2-3.png"
+                ]
+            },
+            3: {
+                tag: "GAME UI • 2026",
+                title: "星墟溯光抽卡游戏界面设计",
+                desc: "以科幻星际为主题的抽卡游戏界面设计项目，完整覆盖了卡池展示、抽卡动效、结算页面全流程。设计围绕“星河探索”的核心概念，构建了深邃梦幻的视觉风格，通过粒子动效、镜头推拉等表现手法强化抽卡的沉浸感与惊喜感。同时兼顾了游戏界面的信息清晰度与操作易用性，平衡了视觉表现与用户体验。",
+                images: [
+                    "./images/work-3-1.png",
+                    "./images/work-3-2.png",
+                    "./images/work-3-3.png"
+                ]
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Hero 3D 卡片 ---
+            const heroContainer = document.getElementById('heroContainer');
+            const heroCard = document.getElementById('heroCard');
+            const leftDoor = document.getElementById('leftDoor');
+            const rightDoor = document.getElementById('rightDoor');
+
+            heroContainer.addEventListener('mousemove', (e) => {
+                const rect = heroContainer.getBoundingClientRect();
+                const rotateX = (((e.clientY - rect.top) - (rect.height / 2)) / (rect.height / 2)) * -12; 
+                const rotateY = (((e.clientX - rect.left) - (rect.width / 2)) / (rect.width / 2)) * 12;
+                heroCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            heroContainer.addEventListener('mouseleave', () => {
+                heroCard.style.transform = `rotateX(0deg) rotateY(0deg)`;
+                leftDoor.classList.remove('open'); rightDoor.classList.remove('open'); heroCard.classList.remove('active');
+            });
+            heroContainer.addEventListener('mouseenter', () => {
+                leftDoor.classList.add('open'); rightDoor.classList.add('open'); heroCard.classList.add('active');
+            });
+
+            // --- Work 区 Hover 切换图片 ---
+            const workTitles = document.querySelectorAll('#workTitles .work-item');
+            const workMetas = document.querySelectorAll('#workMeta .work-item');
+            const previewImages = document.querySelectorAll('.preview-image');
+
+            workTitles.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    const index = this.getAttribute('data-index');
+                    workTitles.forEach(el => el.classList.remove('active'));
+                    workMetas.forEach(el => el.classList.remove('active'));
+                    previewImages.forEach(img => img.classList.remove('active'));
+
+                    this.classList.add('active');
+                    document.querySelector(`#workMeta .work-item[data-index="${index}"]`).classList.add('active');
+                    document.getElementById(`img-${index}`).classList.add('active');
+                });
+            });
+
+            // --- Work 区 3D 预览 ---
+            const workPreviewArea = document.getElementById('workPreviewArea');
+            const workPreviewWrapper = document.getElementById('workPreviewWrapper');
+            if (workPreviewArea) {
+                workPreviewArea.addEventListener('mousemove', (e) => {
+                    workPreviewWrapper.classList.add('is-moving');
+                    const rect = workPreviewArea.getBoundingClientRect();
+                    const rotateX = (((e.clientY - rect.top) - (rect.height/2)) / (rect.height/2)) * -12; 
+                    const rotateY = (((e.clientX - rect.left) - (rect.width/2)) / (rect.width/2)) * 12;
+                    workPreviewWrapper.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                });
+                workPreviewArea.addEventListener('mouseleave', () => {
+                    workPreviewWrapper.classList.remove('is-moving');
+                    workPreviewWrapper.style.transform = `rotateX(0deg) rotateY(0deg)`;
+                });
+            }
+
+            // --- 弹窗 Modal & 轮播图逻辑 ---
+            const modal = document.getElementById('projectModal');
+            const modalContent = document.getElementById('modalContent');
+            const sliderContainer = document.getElementById('sliderContainer');
+            const sliderTrack = document.getElementById('sliderTrack');
+            const sliderDots = document.getElementById('sliderDots');
+            let currentSlide = 0;
+            let totalSlides = 0;
+
+            // 打开弹窗并渲染数据
+            const openModal = (index) => {
+                const data = projectData[index];
+                if(!data) return;
+
+                // 填入文字数据
+                document.getElementById('modalTag').innerText = data.tag;
+                document.getElementById('modalTitle').innerText = data.title;
+                document.getElementById('modalDesc').innerText = data.desc;
+
+                // 渲染图片轮播
+                sliderTrack.innerHTML = '';
+                sliderDots.innerHTML = '';
+                totalSlides = data.images.length;
+                currentSlide = 0;
+
+                data.images.forEach((imgUrl, i) => {
+                    // 生成图片
+                    const slide = document.createElement('div');
+                    slide.className = 'slide-item';
+                    slide.innerHTML = `<img src="${imgUrl}" alt="Project Image ${i+1}">`;
+                    sliderTrack.appendChild(slide);
+
+                    // 生成指示点
+                    const dot = document.createElement('div');
+                    dot.className = `dot ${i === 0 ? 'active' : ''}`;
+                    dot.addEventListener('click', () => goToSlide(i));
+                    sliderDots.appendChild(dot);
+                });
+
+                // 如果只有1张图，隐藏控制按钮
+                document.getElementById('sliderPrev').style.display = totalSlides > 1 ? 'flex' : 'none';
+                document.getElementById('sliderNext').style.display = totalSlides > 1 ? 'flex' : 'none';
+                sliderDots.style.display = totalSlides > 1 ? 'flex' : 'none';
+                
+                updateSlider();
+
+                // 显示弹窗动画
+                modal.classList.remove('invisible', 'opacity-0');
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+                document.body.classList.add('modal-open'); // 锁住页面滚动
+            };
+
+            // 关闭弹窗
+            const closeModal = () => {
+                modal.classList.add('invisible', 'opacity-0');
+                modalContent.classList.remove('scale-100');
+                modalContent.classList.add('scale-95');
+                document.body.classList.remove('modal-open'); // 恢复滚动
+                setTimeout(() => { sliderTrack.innerHTML = ''; }, 500); // 动画结束后清空
+            };
+
+            // 轮播切换逻辑（改为纵向滚动定位）
+            const updateDots = () => {
+                const dots = document.querySelectorAll('.dot');
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === currentSlide);
+                });
+            };
+
+            const updateSlider = () => {
+                const slide = sliderTrack.children[currentSlide];
+                if (slide) {
+                    slide.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+                updateDots();
+            };
+
+            const goToSlide = (index) => {
+                currentSlide = index;
+                updateSlider();
+            };
+            
+            document.getElementById('sliderPrev').addEventListener('click', () => {
+                currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+                updateSlider();
+            });
+            document.getElementById('sliderNext').addEventListener('click', () => {
+                currentSlide = (currentSlide + 1) % totalSlides;
+                updateSlider();
+            });
+
+            if (sliderContainer) {
+                sliderContainer.addEventListener('scroll', () => {
+                    const slides = Array.from(sliderTrack.children);
+                    if (!slides.length) return;
+
+                    const containerTop = sliderContainer.scrollTop + 80;
+                    let nearestIndex = 0;
+
+                    slides.forEach((slide, index) => {
+                        const distance = Math.abs(slide.offsetTop - containerTop);
+                        const currentDistance = Math.abs(slides[nearestIndex].offsetTop - containerTop);
+                        if (distance < currentDistance) {
+                            nearestIndex = index;
+                        }
+                    });
+
+                    currentSlide = nearestIndex;
+                    updateDots();
+                });
+            }
+
+            // 绑定点击事件：点击Work标题打开弹窗
+            workTitles.forEach(item => {
+                item.addEventListener('click', function() {
+                    openModal(this.getAttribute('data-index'));
+                });
+            });
+
+            // 绑定关闭事件
+            document.querySelectorAll('.modal-close-btn').forEach(btn => btn.addEventListener('click', closeModal));
+            document.querySelector('.modal-bg-close').addEventListener('click', closeModal);
+
+            // --- 滚动入场监听 ---
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible'); observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+            document.querySelectorAll('.reveal-up').forEach(el => revealObserver.observe(el));
+        });
+    </script>
+</body>
+</html>

@@ -112,17 +112,39 @@
 
         .card-door {
             position: absolute; top: 0; width: 50%; height: 100%; background-color: #304040;
-            transform-origin: left center; transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
-            transform-style: preserve-3d; backface-visibility: hidden; z-index: 10;
-            box-shadow: 2px 0 10px rgba(0,0,0,0.15); will-change: transform;
+            transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+            transform-style: preserve-3d; 
+            /* 【关键修改1】去掉了 backface-visibility: hidden; 让门的背面可见 */
+            z-index: 10;
+            will-change: transform;
         }
-        .card-door.right { right: 0; transform-origin: right center; box-shadow: -2px 0 10px rgba(0,0,0,0.15); }
-        .card-door.left.open { transform: rotateY(-130deg); }
-        .card-door.right.open { transform: rotateY(130deg); }
+        
+        .card-door.left { 
+            left: 0; 
+            transform-origin: left center; 
+            box-shadow: 2px 0 10px rgba(0,0,0,0.15); 
+        }
+        
+        .card-door.right { 
+            right: 0; 
+            transform-origin: right center; 
+            box-shadow: -2px 0 10px rgba(0,0,0,0.15); 
+        }
+
+        /* 【关键修改2】直接用 hover 控制开门，鼠标放上去就开，移走就关 */
+        .hero-card-wrapper:hover .card-door.left { 
+            transform: rotateY(-140deg); /* 负数向左外侧翻开，140度刚好呈现八字形 */
+            box-shadow: 10px 0 20px rgba(0,0,0,0.2); /* 打开时调整阴影增强立体感 */
+        }
+        
+        .hero-card-wrapper:hover .card-door.right { 
+            transform: rotateY(140deg); /* 正数向右外侧翻开 */
+            box-shadow: -10px 0 20px rgba(0,0,0,0.2);
+        }
 
         .card-inside {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(224, 224, 224, 0.9); border-radius: 12px;
+            background-color: #304040; border-radius: 12px;
             display: flex; align-items: flex-start; justify-content: center; padding-top: 32px;
             overflow: hidden; z-index: 5; box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
         }
@@ -147,7 +169,7 @@
         
         .card-pocket {
             position: absolute; bottom: 0; left: 0; width: 100%; height: 45%;
-            background: linear-gradient(to bottom, #D0B0A0, #D0A0A0);
+            background: linear-gradient(to bottom, #f5cece, #455e5e);
             border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; z-index: 6; 
             box-shadow: 0 -4px 15px rgba(0,0,0,0.1); border-top: 1px solid rgba(255,255,255,0.3);
         }
@@ -168,24 +190,54 @@
         .work-item:hover .work-title, .work-item:hover .work-meta,
         .work-item.active .work-title, .work-item.active .work-meta { color: #1a1a1a; font-weight: 600; }
 
-        /* ==================== Work 3D 预览卡片 ==================== */
+        /* ==================== Work 3D 预览卡片 (堆叠重叠效果) ==================== */
         .work-perspective { perspective: 1500px; }
+        
         .work-preview-wrapper { 
-            transform-style: preserve-3d; will-change: transform;
-            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.4s ease;
-            box-shadow: 0 30px 60px rgba(48, 64, 64, 0.15), 0 0 0 1px rgba(255,255,255,0.4); 
-            background-color: rgba(255,255,255,0.5); backdrop-filter: blur(10px);
+            transform-style: preserve-3d;
+            position: relative;
+            width: 100%;
+            height: 420px;
+            min-height: 420px;
+            background-color: transparent; 
         }
-        .work-preview-wrapper.is-moving { transition: transform 0.1s ease-out; }
 
         .preview-image {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) translateZ(0);
-            width: 100%; height: 100%; object-fit: cover; object-position: center center;
-            opacity: 0; transition: opacity 0.5s ease; will-change: transform, opacity;
+            position: absolute; 
+            top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            object-fit: cover; 
+            object-position: center center;
+            border-radius: 12px; /* 给图片加上圆角 */
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3); /* 加深阴影增加立体感 */
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1); /* 丝滑过渡动画 */
+            transform-origin: bottom center; /* 以底部为基准缩放，实现往上排的效果 */
+            will-change: transform, opacity, filter;
+            opacity: 0; /* 默认隐藏 */
         }
+
+        /* 第一层：当前激活的主图 (最前面) */
         .preview-image.active { 
-            opacity: 1; transform: translate(-50%, -50%) scale(1.08) translateZ(20px); 
-            transition: opacity 0.5s ease, transform 10s ease-out; z-index: 10; 
+            z-index: 3;
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            filter: brightness(1) blur(0px);
+        }
+
+        /* 第二层：背后的第一张图 */
+        .preview-image.stack-1 {
+            z-index: 2;
+            transform: translateY(-12%) scale(0.9); /* 向上移动并缩小 */
+            opacity: 0.8;
+            filter: brightness(0.6) blur(2px); /* 变暗并轻微模糊 */
+        }
+
+        /* 第三层：背后的第二张图 (最底层) */
+        .preview-image.stack-2 {
+            z-index: 1;
+            transform: translateY(-22%) scale(0.8); /* 移得更高，缩得更小 */
+            opacity: 0.5;
+            filter: brightness(0.3) blur(5px); /* 更暗，更模糊 */
         }
 
         /* ==================== 弹窗 Modal & 轮播图 ==================== */
@@ -246,7 +298,26 @@
         .reveal-up.is-visible { opacity: 1; transform: translateY(0); }
         .delay-100 { transition-delay: 100ms; }
         .delay-200 { transition-delay: 200ms; }
+        /* ==================== Contact 专属样式 ==================== */
+        .contact-card {
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            text-decoration: none;
+            color: inherit;
+        }
 
+        .contact-card:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            border-color: rgba(208, 176, 160, 0.4); /* accent-peach 的边框发光 */
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }    
     </style>
 </head>
 <body class="antialiased">
@@ -261,12 +332,12 @@
     </div>
 
     <!-- 导航栏 -->
-    <nav id="mainNav" class="fixed top-0 w-full z-40 px-6 py-6 flex justify-between items-center transition-all duration-300 mix-blend-difference text-white">
-        <div class="font-bold text-xl tracking-tighter z-50 relative"><a href="#">Zhu Yuying</a></div>
+    <nav id="mainNav" class="fixed top-0 w-full z-40 px-6 py-6 flex justify-between items-center transition-all duration-300 backdrop-blur-md bg-white/10 border-b border-white/10 text-white">
+        <div class="font-bold text-xl tracking-tighter z-50 relative"><a href="#" class="hover:text-white transition-colors duration-300">Zhu Yuying</a></div>
         <div class="hidden md:flex space-x-8 text-sm font-medium z-50 relative">
-            <a href="#about" class="hover:opacity-70 transition-opacity">About</a>
-            <a href="#work" class="hover:opacity-70 transition-opacity">Work</a>
-            <a href="#contact" class="hover:opacity-70 transition-opacity">Contact</a>
+            <a href="#about" class="nav-link relative inline-flex items-center px-2 py-1 text-white/80 hover:text-white transition-all duration-300 after:absolute after:left-0 after:bottom-0 after:h-[1px] after:w-full after:scale-x-0 after:bg-white after:transition-transform after:duration-300 hover:after:scale-x-100">About</a>
+            <a href="#work" class="nav-link relative inline-flex items-center px-2 py-1 text-white/80 hover:text-white transition-all duration-300 after:absolute after:left-0 after:bottom-0 after:h-[1px] after:w-full after:scale-x-0 after:bg-white after:transition-transform after:duration-300 hover:after:scale-x-100">Work</a>
+            <a href="#contact" class="nav-link relative inline-flex items-center px-2 py-1 text-white/80 hover:text-white transition-all duration-300 after:absolute after:left-0 after:bottom-0 after:h-[1px] after:w-full after:scale-x-0 after:bg-white after:transition-transform after:duration-300 hover:after:scale-x-100">Contact</a>
         </div>
     </nav>
 
@@ -275,9 +346,9 @@
         <div class="marquee-wrapper">
             <div class="marquee-content">
                 <span class="marquee-text">PORTFOLIO</span>
-                <span class="marquee-text">UI/UX DESIGN</span>
-                <span class="marquee-text">CREATIVE</span>
-                <span class="marquee-text">DIGITAL ART</span>
+                <span class="marquee-text">ZHU YUYING</span>
+                <span class="marquee-text">GOGOGO</span>
+                <span class="marquee-text">SSWY</span>
             </div>
         </div>
 
@@ -326,7 +397,7 @@
                         <div class="work-item text-lg md:text-xl lg:text-2xl tracking-tight leading-snug group" data-index="2">
                             <span class="work-title-wrapper">
                                 <span class="work-indicator"></span>
-                                <span class="work-title group-hover:text-accent-dark">瓦罗万象——《无畏契约》新手引导网站设计</span>
+                                <span class="work-title group-hover:text-accent-dark">瓦罗万象—《无畏契约》新手引导网站设计</span>
                             </span>
                         </div>
                         <div class="work-item text-lg md:text-xl lg:text-2xl tracking-tight leading-snug group" data-index="3">
@@ -340,7 +411,8 @@
 
                 <!-- 中间：3D 预览图片 -->
                 <div class="hidden md:flex w-[40%] justify-center relative z-20 work-perspective" id="workPreviewArea">
-                    <div class="w-full h-[400px] relative overflow-hidden rounded-xl work-preview-wrapper" id="workPreviewWrapper">
+                    <!-- 注意这里去掉了 overflow-hidden -->
+                    <div class="w-full h-[420px] relative rounded-xl work-preview-wrapper" id="workPreviewWrapper">
                         <img id="img-1" src="./images/work-1.png" alt="作品1" class="preview-image active">
                         <img id="img-2" src="./images/work-2.png" alt="作品2" class="preview-image">
                         <img id="img-3" src="./images/work-3.png" alt="作品3" class="preview-image">
@@ -365,13 +437,81 @@
         </div>
     </section>
 
-    <!-- 底部 Contact -->
-    <footer id="contact" class="text-white pb-24 px-6 text-center">
-        <div class="reveal-up relative z-10">
-            <h2 class="text-3xl md:text-5xl font-medium mb-8 tracking-tight">Zen Yield Yore.</h2>
-            <a href="mailto:contact@zhuyuying.com" class="text-xl md:text-2xl underline underline-offset-8 hover:text-accent-peach transition-colors">contact 3331351748@qq.com</a>
+    <!-- ==================== Contact / 尾屏区 ==================== -->
+    <section id="contact" class="relative flex flex-col justify-end pb-4 px-4 md:px-8 lg:px-12 text-white">
+        <!-- 背景装饰：底部发光柔光晕 -->
+        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-64 bg-accent-peach/20 blur-[120px] rounded-full pointer-events-none z-0"></div>
+
+        <div class="max-w-7xl mx-auto w-full relative z-10 mt-4 md:mt-8">
+            <!-- 上半部分：状态与大标题 -->
+            <div class="mb-10 md:mb-14 reveal-up">
+                <!-- 呼吸灯状态标签 -->
+                <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md mb-8">
+                    <span class="relative flex h-3 w-3">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-coral opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-3 w-3 bg-accent-peach"></span>
+                    </span>
+                    <span class="text-sm font-medium tracking-wide text-white/80">正在持续学习更新中</span>
+                </div>
+
+                <!-- 视觉冲击大标题 -->
+                <h2 class="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter leading-[1.1] mb-6">
+                    Let's create <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent-peach to-accent-coral font-serif italic font-normal">something</span> Zen Yield Yearn.
+                </h2>
+                <p class="text-lg md:text-xl text-white/60 max-w-lg">
+                    我随时期待与你的交流。
+                </p>
+            </div>
+
+            <!-- 下半部分：联系卡片网络 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20 reveal-up delay-100">
+                <!-- 卡片 1: Email -->
+                <a href="mailto:your.email@example.com" class="contact-card group">
+                    <div class="flex justify-between items-start mb-12">
+                        <i class="fa-regular fa-envelope text-2xl text-white/50 group-hover:text-accent-peach transition-colors"></i>
+                        <i class="fa-solid fa-arrow-right -rotate-45 text-white/30 group-hover:text-white group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-white/50 mb-1">Send me an email</p>
+                        <p class="text-xl font-medium">3331351748@qq.com</p>
+                    </div>
+                </a>
+
+                <!-- 卡片 2: WeChat / 社交平台 -->
+                <div class="contact-card group cursor-pointer">
+                    <div class="flex justify-between items-start mb-12">
+                        <i class="fa-brands fa-weixin text-2xl text-white/50 group-hover:text-[#07C160] transition-colors"></i>
+                        <i class="fa-solid fa-arrow-right -rotate-45 text-white/30 group-hover:text-white group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-white/50 mb-1">Let's chat</p>
+                        <p class="text-xl font-medium">z_sswy_yy</p>
+                    </div>
+                </div>
+
+                <!-- 卡片 3: Github -->
+                <a href="#" target="_blank" class="contact-card group">
+                    <div class="flex justify-between items-start mb-12">
+                        <i class="fa-brands fa-github text-2xl text-white/50 group-hover:text-[#1769FF] transition-colors"></i>
+                        <i class="fa-solid fa-arrow-right -rotate-45 text-white/30 group-hover:text-white group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-white/50 mb-1">View more works</p>
+                        <p class="text-xl font-medium">https://zyy77777.github.io/</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Footer 底部栏 -->
+            <div class="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/10 text-sm text-white/40 reveal-up delay-200">
+                <p>© 2026 Zhu Yuying. All rights reserved.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#about" class="hover:text-white transition-colors">Back to Top <i class="fa-solid fa-arrow-up ml-1"></i></a>
+                </div>
+            </div>
         </div>
-    </footer>
+    </section>
 
     <!-- ==================== 作品详情弹窗 Modal ==================== -->
     <div id="projectModal" class="fixed inset-0 z-[100] opacity-0 invisible transition-all duration-500 ease-in-out flex items-center justify-center">
@@ -433,12 +573,12 @@
             },
             2: {
                 tag: "WEB DESIGN • 2026",
-                title: "瓦罗万象—《无畏契约》新手引导网站设计",
+                title: "瓦罗万象——《无畏契约》新手引导网站设计",
                 desc: "针对战术射击游戏《无畏契约》的新手玩家群体，设计了一站式新手引导专题网站。网站整合了英雄介绍、地图攻略、基础玩法教学三大模块，通过清晰的信息架构与沉浸式的视觉设计，降低新手入门门槛。设计中采用了游戏原生视觉语言进行延伸，配合动态交互效果提升浏览体验，帮助新手玩家快速掌握游戏核心玩法。",
                 images: [
                     "./images/work-2-1.png",
-                    "./images/work-2-2.png",
-                    "./images/work-2-3.png"
+                    "./images/work-2-3.png",
+                    "./images/work-2-2.png"
                 ]
             },
             3: {
@@ -644,6 +784,49 @@
             }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
             document.querySelectorAll('.reveal-up').forEach(el => revealObserver.observe(el));
         });
+                // ==================== 鼠标悬浮切换卡片堆叠效果 ====================
+        const workItems = document.querySelectorAll('.work-item');
+        const previewImages = document.querySelectorAll('.preview-image');
+
+        // 初始化：默认让第一个作品排在最前面
+        updateCardStack(0);
+
+        // 监听左侧文字和右侧标签的鼠标悬浮事件
+        workItems.forEach((item) => {
+            item.addEventListener('mouseenter', function() {
+                // 获取当前悬浮的是第几个作品 (1, 2, 3) 转换为索引 (0, 1, 2)
+                const index = parseInt(this.getAttribute('data-index')) - 1;
+                
+                // 1. 同步左侧和右侧的文字高亮
+                workItems.forEach(w => w.classList.remove('active'));
+                // 找出所有同 index 的 item (左侧标题和右侧年份)
+                document.querySelectorAll(`.work-item[data-index="${index + 1}"]`).forEach(el => el.classList.add('active'));
+
+                // 2. 触发图片层级排序
+                updateCardStack(index);
+            });
+        });
+
+        // 核心：计算谁在第一层，谁在第二层，谁在第三层
+        function updateCardStack(activeIndex) {
+            const total = previewImages.length; 
+
+            previewImages.forEach((img, i) => {
+                // 先清除所有层级类名
+                img.classList.remove('active', 'stack-1', 'stack-2');
+
+                if (i === activeIndex) {
+                    // 鼠标指到的变成主图
+                    img.classList.add('active');
+                } else if (i === (activeIndex + 1) % total) {
+                    // 顺序往后的第一张变成第二层
+                    img.classList.add('stack-1');
+                } else {
+                    // 剩下的变成第三层
+                    img.classList.add('stack-2');
+                }
+            });
+        }
     </script>
 </body>
 </html>
